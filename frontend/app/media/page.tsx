@@ -24,6 +24,18 @@ type MediaItem = {
 
 const media: MediaItem[] = [
   {
+    category: "online",
+    articleLang: "both",
+    outlet: "Onigiri Sen",
+    titleEn: "Press Release — Onigiri Sen Expands to Los Angeles at T&T Chino Hills",
+    titleJa: "プレスリリース — シアトル発「Onigiri Sen」、T&T Chino Hills店でロサンゼルスに初上陸",
+    descEn: "Official press release for Onigiri Sen's Los Angeles-area debut at T&T Supermarket Chino Hills (Crossroads Marketplace), its third West Coast market. Dec. 10, 2026.",
+    descJa: "T&T Supermarket Chino Hills店(Crossroads Marketplace内)での販売開始に関する公式プレスリリース。米国西海岸3エリア目の拠点です。2026年12月10日。",
+    date: "10 December 2026",
+    dateJa: "2026年12月10日",
+    href: "/press/los-angeles-launch",
+  },
+  {
     category: "print & online",
     articleLang: "ja",
     outlet: "Lighthouse (California)",

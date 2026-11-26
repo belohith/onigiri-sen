@@ -61,6 +61,16 @@ const californiaStores: Store[] = [
     phone: "628-291-0288",
     mapsUrl: "https://www.google.com/maps/search/?api=1&query=T%26T+Supermarket+2675+Geary+Blvd+San+Francisco+CA+94118",
   },
+  {
+    nameEn: "T&T Supermarket – Chino Hills",
+    nameJa: "T&T スーパーマーケット – チノヒルズ",
+    addressEn: "Crossroads Marketplace · 13021 Peyton Drive, Chino Hills, CA 91709",
+    addressJa: "Crossroads Marketplace · 13021 Peyton Drive, Chino Hills, CA 91709",
+    hoursEn: "",
+    hoursJa: "",
+    phone: "",
+    mapsUrl: "https://www.google.com/maps/search/?api=1&query=T%26T+Supermarket+13021+Peyton+Drive+Chino+Hills+CA+91709",
+  },
   
 ];
 

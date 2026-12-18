@@ -4,7 +4,7 @@ import OurFlavors from "./components/OurFlavors";
 import FindUsNearYou from "./components/Findusnearyou";
 import TrustedBy from "./components/TrustedBy";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { memo, useEffect, useRef, useState } from "react";
 import { Crimson_Text } from "next/font/google";
 import { useLang } from "./context/LangContext";
 
@@ -22,27 +22,40 @@ function InstagramScript() {
   return null;
 }
 
-function IgPost({ url }: { url: string }) {
+// Instagram's embed.js swaps the <blockquote> for an <iframe>. If React touches that
+// markup again (e.g. on a language switch) the iframe is lost and the card goes blank,
+// so the embed is written into a ref'd node that React never re-renders, and processed
+// on every mount.
+const IgPost = memo(function IgPost({ url }: { url: string }) {
+  const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    el.innerHTML = [
+      '<blockquote',
+      'class="instagram-media"',
+      'data-instgrm-permalink="' + url + '"',
+      'data-instgrm-version="14"',
+      'style="background:#fff;border:0;margin:0;padding:0;width:100%;min-width:0;">',
+      '</blockquote>',
+    ].join(' ');
     const w = window as Window & { instgrm?: { Embeds: { process: () => void } } };
-    if (w.instgrm) w.instgrm.Embeds.process();
-  }, []);
-  const html = [
-    '<blockquote',
-    'class="instagram-media"',
-    'data-instgrm-permalink="' + url + '"',
-    'data-instgrm-version="14"',
-    'style="background:#fff;border:0;margin:0;padding:0;width:100%;min-width:0;">',
-    '</blockquote>',
-  ].join(' ');
+    if (w.instgrm) {
+      w.instgrm.Embeds.process();
+    } else {
+      // embed.js not loaded yet: it processes every blockquote on the page when it loads
+      const s = document.getElementById("ig-embed-script");
+      const onLoad = () => w.instgrm?.Embeds.process();
+      s?.addEventListener("load", onLoad, { once: true });
+      return () => s?.removeEventListener("load", onLoad);
+    }
+  }, [url]);
   return (
     <div style={{ borderRadius:20, overflow:"hidden", background:"#fff", height:400, position:"relative" as const }}>
-      <div style={{ position:"absolute" as const, top:-62, left:-16, right:-16, bottom:-120, overflow:"hidden" }}
-        dangerouslySetInnerHTML={{ __html: html }}
-      />
+      <div ref={ref} style={{ position:"absolute" as const, top:-62, left:-16, right:-16, bottom:-120, overflow:"hidden" }} />
     </div>
   );
-}
+});
 
 function useIsMobile() {
   const [isMobile, setIsMobile] = useState(false);
@@ -267,7 +280,7 @@ export default function HomePage() {
           <p style={{ fontSize:16, opacity:0.85, margin:"0 0 24px" }}>@onigirisen.jp</p>
           <img src="/images/char-instagram.png" alt="" style={{ height: isMobile ? 180 : 300, objectFit:"contain" as const, display:"block", margin:"0 auto 24px" }} />
           <div style={{ display:"grid", gridTemplateColumns: isMobile ? "1fr" : "repeat(3, 1fr)", gap:16, maxWidth:960, margin:"0 auto 36px" }}>
-            <IgPost url="https://www.instagram.com/p/DWDJ9pHB1YV/" />
+            <IgPost url="https://www.instagram.com/p/DhB7rbuJO41/" />
             {!isMobile && <IgPost url="https://www.instagram.com/p/DXpi8wZCITL/" />}
             {!isMobile && <IgPost url="https://www.instagram.com/p/DWZ3rimEkVV/" />}
           </div>

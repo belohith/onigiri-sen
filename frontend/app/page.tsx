@@ -4,58 +4,26 @@ import OurFlavors from "./components/OurFlavors";
 import FindUsNearYou from "./components/Findusnearyou";
 import TrustedBy from "./components/TrustedBy";
 import Link from "next/link";
-import { memo, useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { Crimson_Text } from "next/font/google";
 import { useLang } from "./context/LangContext";
 
 const crimson = Crimson_Text({ subsets:["latin"], weight:["400","600","700"], style:["normal","italic"] });
 
-function InstagramScript() {
-  useEffect(() => {
-    if (document.getElementById("ig-embed-script")) return;
-    const s = document.createElement("script");
-    s.id = "ig-embed-script";
-    s.src = "https://www.instagram.com/embed.js";
-    s.async = true;
-    document.body.appendChild(s);
-  }, []);
-  return null;
-}
-
-// Instagram's embed.js swaps the <blockquote> for an <iframe>. If React touches that
-// markup again (e.g. on a language switch) the iframe is lost and the card goes blank,
-// so the embed is written into a ref'd node that React never re-renders, and processed
-// on every mount.
-const IgPost = memo(function IgPost({ url }: { url: string }) {
-  const ref = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    el.innerHTML = [
-      '<blockquote',
-      'class="instagram-media"',
-      'data-instgrm-permalink="' + url + '"',
-      'data-instgrm-version="14"',
-      'style="background:#fff;border:0;margin:0;padding:0;width:100%;min-width:0;">',
-      '</blockquote>',
-    ].join(' ');
-    const w = window as Window & { instgrm?: { Embeds: { process: () => void } } };
-    if (w.instgrm) {
-      w.instgrm.Embeds.process();
-    } else {
-      // embed.js not loaded yet: it processes every blockquote on the page when it loads
-      const s = document.getElementById("ig-embed-script");
-      const onLoad = () => w.instgrm?.Embeds.process();
-      s?.addEventListener("load", onLoad, { once: true });
-      return () => s?.removeEventListener("load", onLoad);
-    }
-  }, [url]);
+// Instagram cards are still images (chosen by Onigiri Sen) that link to each post.
+// Live embeds rendered differently per post and could load blank, so they were replaced.
+function IgCard({ url, img, alt }: { url: string; img: string; alt: string }) {
   return (
-    <div style={{ borderRadius:20, overflow:"hidden", background:"#fff", height:400, position:"relative" as const }}>
-      <div ref={ref} style={{ position:"absolute" as const, top:-62, left:-16, right:-16, bottom:-120, overflow:"hidden" }} />
-    </div>
+    <a href={url} target="_blank" rel="noopener noreferrer" aria-label={alt}
+      style={{ display:"block", borderRadius:20, overflow:"hidden", background:"#fff", height:400, position:"relative" as const }}>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={img} alt={alt} loading="lazy" style={{ width:"100%", height:"100%", objectFit:"cover" as const, display:"block" }} />
+      <span style={{ position:"absolute" as const, top:12, right:12, width:34, height:34, borderRadius:10, background:"rgba(0,0,0,0.45)", display:"flex", alignItems:"center", justifyContent:"center" }}>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="#fff" stroke="none"/></svg>
+      </span>
+    </a>
   );
-});
+}
 
 function useIsMobile() {
   const [isMobile, setIsMobile] = useState(false);
@@ -272,7 +240,6 @@ export default function HomePage() {
 
         {/* ── INSTAGRAM ── */}
         <section style={{ background:"#f07878", padding: isMobile ? "48px 20px" : "64px 80px", textAlign:"center", color:"#fff" }}>
-          <InstagramScript />
           <div style={{ fontWeight:700, fontSize:12, letterSpacing:3, marginBottom:8, opacity:0.85 }}>INSTAGRAM</div>
           <h2 style={{ fontWeight:900, fontSize: isMobile ? 30 : 42, margin:"0 0 8px" }}>
             {t("Follow Along !","私たちのストーリーをInstagramでフォロー！")}
@@ -280,9 +247,9 @@ export default function HomePage() {
           <p style={{ fontSize:16, opacity:0.85, margin:"0 0 24px" }}>@onigirisen.jp</p>
           <img src="/images/char-instagram.png" alt="" style={{ height: isMobile ? 180 : 300, objectFit:"contain" as const, display:"block", margin:"0 auto 24px" }} />
           <div style={{ display:"grid", gridTemplateColumns: isMobile ? "1fr" : "repeat(3, 1fr)", gap:16, maxWidth:960, margin:"0 auto 36px" }}>
-            <IgPost url="https://www.instagram.com/p/DhB7rbuJO41/" />
-            {!isMobile && <IgPost url="https://www.instagram.com/p/DXpi8wZCITL/" />}
-            {!isMobile && <IgPost url="https://www.instagram.com/p/DWZ3rimEkVV/" />}
+            <IgCard url="https://www.instagram.com/p/DhB7rbuJO41/" img="/images/instagram/ig-chino-hills.jpg" alt={t("Onigiri Sen at T&T Supermarket Chino Hills on Instagram","Instagram：T&T Supermarket Chino Hills店のOnigiri Sen")} />
+            {!isMobile && <IgCard url="https://www.instagram.com/p/DXpi8wZCITL/" img="/images/instagram/ig-newday.jpg" alt={t("Rina Oike on New Day Northwest, on Instagram","Instagram：New Day Northwestに出演した尾池里奈")} />}
+            {!isMobile && <IgCard url="https://www.instagram.com/p/DWZ3rimEkVV/" img="/images/instagram/ig-tmobile.jpg" alt={t("Onigiri Sen at T-Mobile Park, on Instagram","Instagram：T-Mobile ParkのOnigiri Sen")} />}
           </div>
           <Link href="https://instagram.com/onigirisen.jp" target="_blank" style={{ display:"inline-block", border:"2px solid rgba(255,255,255,0.6)", color:"#fff", padding:"11px 28px", borderRadius:999, fontWeight:700, fontSize:14, textDecoration:"none" }}>
             {t("View on Instagram","Onigiri Sen をフォローする →")}
